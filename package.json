@@ -78,12 +78,8 @@
     ]
   },
   "dependencies": {
-    "@mapbox/node-pre-gyp": "2.0.3",
     "env-paths": "2.2.0",
     "node-addon-api": "8.5.0",
-    "node-gyp": "12.3.0",
-    "npmlog": "7.0.1",
-    "rimraf": "5.0.5",
     "tslib": "2.6.2"
   },
   "devDependencies": {
@@ -91,6 +87,7 @@
     "@electron/rebuild": "4.0.1",
     "@eslint/eslintrc": "3.3.1",
     "@eslint/js": "9.36.0",
+    "@mapbox/node-pre-gyp": "2.0.3",
     "@microsoft/api-documenter": "7.23.12",
     "@microsoft/api-extractor": "7.38.3",
     "@octokit/rest": "^20.0.2",
@@ -114,9 +111,12 @@
     "husky": "9.1.7",
     "lint-staged": "15.2.0",
     "node-abi": "^3.71.0",
+    "node-gyp": "12.3.0",
     "np": "10.2.0",
+    "npmlog": "7.0.1",
     "prettier": "3.6.2",
     "progress": "2.0.3",
+    "rimraf": "5.0.5",
     "semver": "7.7.2",
     "sort-package-json": "3.4.0",
     "tsx": "4.20.6",

@@ -7,9 +7,13 @@ const util = require('util')
 
 // remember that everything in here must be a direct
 // dependency of the package no dev dependencies are allowed.
-const log = require('npmlog')
 const envPaths = require('env-paths')
-const rimraf = require('rimraf')
+
+const log = {
+  warn: (...args) => console.warn('node-libcurl WARN', ...args),
+  error: (...args) => console.error('node-libcurl ERR!', ...args),
+}
+const remove = (target) => fs.rmSync(target, { recursive: true, force: true })
 
 const buildFlags = require('./utils/buildFlags')
 
@@ -35,8 +39,6 @@ if (fs.existsSync(opensslFolderDisabled)) {
 
 const execAsync = util.promisify(exec)
 
-log.heading = 'node-libcurl'
-
 const rootPath = path.join(__dirname, '..')
 
 function printStandardLibError() {
@@ -51,10 +53,8 @@ function cleanup() {
   // If we're using node-libcurl from a package manager then let's clean up after
   // ourselves when we install successfully - unless specified not to.
   if (!(buildFlags.mustBuild || buildFlags.skipCleanup)) {
-    rimraf.sync(path.join(rootPath, 'build'))
-    if (fs.existsSync(path.join(rootPath, 'curl-for-windows'))) {
-      rimraf.sync(path.join(rootPath, 'curl-for-windows'))
-    }
+    remove(path.join(rootPath, 'build'))
+    remove(path.join(rootPath, 'curl-for-windows'))
   }
 }
 

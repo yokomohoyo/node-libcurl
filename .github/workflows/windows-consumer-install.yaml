@@ -129,7 +129,9 @@ jobs:
           $env:npm_config_node_gyp = $globalNodeGypPath
           Write-Host "Pointing pnpm at node-gyp: $globalNodeGypPath"
 
-          pnpm add $package.FullName --allow-build=node-libcurl --fetch-timeout 300000
+          # a source build needs node-pre-gyp, which the package no longer
+          # depends on: the consumer installs it
+          pnpm add $package.FullName '@mapbox/node-pre-gyp@2.0.3' --allow-build=node-libcurl --fetch-timeout 300000
           if ($LASTEXITCODE -ne 0) {
             throw "pnpm add exited with code $LASTEXITCODE"
           }

@@ -254,7 +254,7 @@ The maintainers of node-libcurl and thousands of other packages are working with
 
 ## Detailed Installation
 
-The latest version of this package has prebuilt binaries (thanks to [node-pre-gyp](https://github.com/mapbox/node-pre-gyp/)) 
+The latest version of this package has prebuilt binaries, packaged with [node-pre-gyp](https://github.com/mapbox/node-pre-gyp/) and downloaded on install by `scripts/fetch-binary.js` (no dependencies). In this fork a build from source needs `@mapbox/node-pre-gyp` and `node-gyp` installed in your own project. Binaries are
  available for:
 * Node.js: Latest two versions on active LTS + Current version (see https://github.com/nodejs/Release)
 * Electron: Latest 2 major versions
