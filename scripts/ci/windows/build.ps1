@@ -193,6 +193,28 @@ pnpm install --frozen-lockfile --fetch-timeout 300000
 
 Write-Host "Build completed successfully!" -ForegroundColor Green
 
+# The addon links the C runtime statically (/MT, vcpkg's *-windows-static
+# triplets), so it loads on a Windows without the Visual C++ redistributable.
+# Fail if it imports that runtime's DLLs again.
+$addon = Get-ChildItem -Path "lib\binding" -Recurse -Filter "node_libcurl.node" | Select-Object -First 1
+if (-not $addon) {
+    Write-Error "node_libcurl.node not found under lib\binding"
+    exit 1
+}
+$vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+$dumpbin = & $vswhere -latest -products * -find "VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1
+if (-not $dumpbin) {
+    Write-Error "dumpbin.exe not found"
+    exit 1
+}
+$imports = & $dumpbin /nologo /dependents $addon.FullName | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '\.dll$' }
+Write-Host "Imports of $($addon.Name): $($imports -join ', ')" -ForegroundColor Cyan
+$runtime = $imports | Where-Object { $_ -match '^(msvcp|vcruntime|concrt|ucrtbase|api-ms-win-crt-)' }
+if ($runtime) {
+    Write-Error "node_libcurl.node imports the Visual C++ runtime: $($runtime -join ', ')"
+    exit 1
+}
+
 # List build directory contents
 Write-Host "Build directory contents:" -ForegroundColor Blue
 Get-ChildItem -Path . -Force | Format-Table Name, Length, LastWriteTime
