@@ -54,8 +54,7 @@ jobs:
         # The addon is N-API, so a build works across Electron versions; these
         # are the asset names node-pre-gyp looks up for each .npmrc target.
         electron-version:
-          - 43.2.0
-          - 45.0.0-beta.3
+          - 45.0.0
         os:
           - macos-15
           - ubuntu-22.04
