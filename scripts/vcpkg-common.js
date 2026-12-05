@@ -48,10 +48,8 @@ const vcpkgInstalledRoot =
 // Triplet mapping
 const arch = process.arch
 const tripletMap = {
-  x64: 'x64-windows-static-md',
-  arm64: 'arm64-windows-static-md',
-  // x64: 'x64-windows-static',
-  // arm64: 'arm64-windows-static',
+  x64: 'x64-windows-static',
+  arm64: 'arm64-windows-static',
 }
 const triplet = tripletMap[arch]
 

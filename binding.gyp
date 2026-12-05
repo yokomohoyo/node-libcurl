@@ -102,7 +102,7 @@
                   'EnableFunctionLevelLinking': 'true',
                   'EnableIntrinsicFunctions': 'true',
                   'WarnAsError': 'true',
-                  'RuntimeLibrary': 2,
+                  'RuntimeLibrary': 0, # /MT: no Visual C++ redistributable needed
                 }
               }
             },
@@ -110,7 +110,7 @@
               'msvs_settings': {
                 'VCCLCompilerTool': {
                   'WarnAsError': 'false',
-                  'RuntimeLibrary': 3,
+                  'RuntimeLibrary': 1, # /MTd
                 },
                 'VCLinkerTool': {
                   'GenerateDebugInformation': 'true',
