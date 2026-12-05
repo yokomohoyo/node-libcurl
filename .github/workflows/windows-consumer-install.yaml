@@ -67,6 +67,9 @@ jobs:
           npm_config_runtime: electron
           npm_config_target: '39.1.1'
           npm_config_disturl: https://electronjs.org/headers
+          # the restored pnpm store can hold the addon an earlier run built:
+          # reusing it would skip the source build this job is for
+          npm_config_side_effects_cache: 'false'
         run: |
           # PowerShell does NOT fail the step on a non-zero exit from a
           # native command unless we tell it to. Without this, a failed
