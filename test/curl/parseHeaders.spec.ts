@@ -56,6 +56,27 @@ describe('parseHeaders()', () => {
     expect(headers['Set-Cookie']).toEqual(['a=b', 'c=d'])
   })
 
+  it('should not let header names from the server change the shape of the result', () => {
+    const [headers] = parseHeaders(
+      buildHeadersString([
+        'result: something',
+        '__proto__: polluted',
+        'constructor: abc',
+      ]),
+    )
+
+    expect(headers.result).toEqual({
+      version: 'HTTP/1.1',
+      code: 200,
+      reason: 'OK',
+    })
+    expect(Object.getPrototypeOf(headers)).toBe(Object.prototype)
+    expect(Object.prototype.hasOwnProperty.call(headers, '__proto__')).toBe(
+      true,
+    )
+    expect(headers['constructor']).toBe('abc')
+  })
+
   it('should parse multiple header groups (redirects)', () => {
     const headersString = [
       'HTTP/1.1 301 Moved Permanently',

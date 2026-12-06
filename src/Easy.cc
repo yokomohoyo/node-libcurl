@@ -26,6 +26,7 @@
 #include <cmath>
 #include <cstring>
 #include <iostream>
+#include <memory>
 
 // 36055 was allocated on Win64
 #define MEMORY_PER_HANDLE 30000
@@ -80,6 +81,14 @@ Easy::Easy(const Napi::CallbackInfo& info)
 
   Curl* curl = env.GetInstanceData<Curl>();
 
+  // Allocated before the easy handle, and only handed to the instance at the
+  // end: the destructor does not run when this constructor throws, so nothing
+  // that needs manual cleanup may be pending at any of the throws below.
+  std::unique_ptr<CURLU, decltype(&curl_url_cleanup)> urlHandle(curl_url(), &curl_url_cleanup);
+  if (!urlHandle) {
+    throw CurlError::New(env, "Could not initialize libcurl URL handle.", CURLE_OUT_OF_MEMORY);
+  }
+
   bool isFromDuplicate = false;
   // Check constructor arguments to determine initialization mode
   if (info.Length() > 0 && !info[0].IsUndefined()) {
@@ -96,9 +105,17 @@ Easy::Easy(const Napi::CallbackInfo& info)
 
       Easy* orig = Easy::Unwrap(possiblyAnotherEasy);
 
+      // `new Easy(other)` reaches this without going through dupHandle()
+      if (!orig || !orig->isOpen || !orig->ch) {
+        throw CurlError::New(env, "Cannot duplicate an Easy handle that is closed.",
+                             CURLE_BAD_FUNCTION_ARGUMENT);
+      }
+
       // Duplicate the handle
       this->ch = curl_easy_duphandle(orig->ch);
-      assert(this->ch && "Failed to duplicate libcurl easy handle");
+      if (!this->ch) {
+        throw CurlError::New(env, "Could not duplicate libcurl easy handle.", CURLE_OUT_OF_MEMORY);
+      }
 
       // duphandle copies the pointer to orig's CURLU, which orig owns and may free first
       curl_easy_setopt(this->ch, CURLOPT_CURLU, nullptr);
@@ -142,10 +159,7 @@ Easy::Easy(const Napi::CallbackInfo& info)
 
   curl->AdjustHandleMemory(CURL_HANDLE_TYPE_EASY, 1);
 
-  this->url = curl_url();
-  if (!this->url) {
-    throw CurlError::New(env, "Could not initialize libcurl URL handle.", CURLE_OUT_OF_MEMORY);
-  }
+  this->url = urlHandle.release();
 
   // Common setup for all constructor modes
   this->ResetRequiredHandleOptions(isFromDuplicate);
