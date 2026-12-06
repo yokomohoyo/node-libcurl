@@ -13,7 +13,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: pnpm/action-setup@v4
+    - uses: pnpm/action-setup@v6
 
     - name: Set up Node ${{ inputs.node-version }}
       if: inputs.skip-node-setup != 'true'
