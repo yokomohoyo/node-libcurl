@@ -468,9 +468,21 @@ const create = (defaultOptions: CurlyOptions = {}): CurlyFunction => {
         for (const headersReq of headers) {
           const entries = Object.entries(headersReq)
           for (const [headerKey, headerValue] of entries) {
+            const lowerCaseKey = headerKey.toLowerCase()
+            if (lowerCaseKey === headerKey) continue
+
             delete headersReq[headerKey]
-            // @ts-expect-error ignoring this for now
-            headersReq[headerKey.toLowerCase()] = headerValue
+            // `result` is the parsed status line, a header named `Result`
+            // must not replace it
+            if (lowerCaseKey === 'result') continue
+
+            // see parseHeaders for why this is not an assignment
+            Object.defineProperty(headersReq, lowerCaseKey, {
+              value: headerValue,
+              writable: true,
+              enumerable: true,
+              configurable: true,
+            })
           }
         }
       }

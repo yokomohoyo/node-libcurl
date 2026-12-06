@@ -72,8 +72,19 @@ export function parseHeaders(headersString: string): HeaderInfo[] {
       }
 
       currHeaders['Set-Cookie'].push(headerValue)
+    } else if (headerName === 'result') {
+      // `result` holds the parsed status line, a header the server happens to
+      // name the same must not replace it
+      continue
     } else {
-      currHeaders[headerName] = headerValue
+      // defineProperty instead of an assignment, as names like `__proto__`
+      // would otherwise go to the setter in Object.prototype and be lost
+      Object.defineProperty(currHeaders, headerName, {
+        value: headerValue,
+        writable: true,
+        enumerable: true,
+        configurable: true,
+      })
     }
   }
 
