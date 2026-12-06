@@ -41,7 +41,7 @@ runs:
     # Restore-only mode (for workflows that save separately)
     - name: Restore libcurl deps cache
       if: inputs.mode == 'restore-only'
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v6
       id: libcurl-deps-cache-restore
       with:
         path: |
@@ -52,7 +52,7 @@ runs:
     # Restore and save mode (for most workflows)
     - name: Restore and save libcurl deps cache
       if: inputs.mode == 'restore-and-save'
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       id: libcurl-deps-cache
       with:
         path: |
@@ -63,7 +63,7 @@ runs:
     # Save-only mode (for workflows that restore separately)
     - name: Save libcurl deps cache
       if: inputs.mode == 'save-only'
-      uses: actions/cache/save@v4
+      uses: actions/cache/save@v6
       with:
         path: |
           ~/.node-gyp
@@ -72,7 +72,7 @@ runs:
 
     # Electron cache (conditional)
     - name: Restore Electron Cache
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       if: inputs.electron-version != '' && runner.os != 'Windows'
       with:
         path: ${{ inputs.electron-config-cache }}

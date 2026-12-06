@@ -6,13 +6,16 @@ defaults:
 
 on:
   pull_request:
-
+  # a pull request can only restore caches saved on its base branch, so the
+  # release branches build too: without that every pull request built curl
+  # and its dependencies from nothing
+  push:
+    branches:
+      - 'insomnium/v5*'
 
 concurrency:
-  group: build-lint-test-${{ github.head_ref }}
+  group: build-lint-test-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
-
-# all jobs here must have a matrix identical to the ones inside build-and-release.yaml
 
 jobs:
   config:
@@ -30,29 +33,24 @@ jobs:
       matrix:
         electron-version:
           - ''
+        # The platforms this fork releases for, on one Node.js: its binaries
+        # are Node-API ones for Electron, built from the same sources.
+        # Upstream also builds ubuntu-24.04-arm and alpine, Node.js 22, 25
+        # and 26, and the oldest supported libcurl.
         os:
           - macos-15
           - ubuntu-22.04
-          - ubuntu-24.04-arm
-          - alpine
           - windows-2025
         libcurl-release:
           - ${{ needs.config.outputs.latest-libcurl-release }}
         node:
-          - 26
-          - 25
           - 24
-          - 22
         include:
           # we only want to record coverage in one of the jobs, in this case, the one for the latest stable Node.js version
           - os: ubuntu-22.04
             libcurl-release: ${{ needs.config.outputs.latest-libcurl-release }}
             node: 24
             record-coverage: true
-          # we also want to build a job for old libcurl versions
-          - os: ubuntu-22.04
-            libcurl-release: ${{ needs.config.outputs.oldest-libcurl-release }}
-            node: 24
     env:
       LIBCURL_RELEASE: ${{ matrix.libcurl-release }}
       LATEST_LIBCURL_RELEASE: ${{ matrix.libcurl-release }}
@@ -68,7 +66,7 @@ jobs:
         if: matrix.os == 'alpine'
         shell: sh
         run: |
-          apk add --no-cache git bash
+          apk add --no-cache git bash tar
 
       - name: Checkout
         uses: actions/checkout@v5

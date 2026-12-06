@@ -59,7 +59,7 @@ jobs:
         if: matrix.os == 'alpine'
         shell: sh
         run: |
-          apk add --no-cache git bash
+          apk add --no-cache git bash tar
 
       - name: Checkout
         uses: actions/checkout@v5
