@@ -35,11 +35,12 @@ jobs:
           - ''
         # The platforms this fork releases for, on one Node.js: its binaries
         # are Node-API ones for Electron, built from the same sources.
-        # Upstream also builds ubuntu-24.04-arm and alpine, Node.js 22, 25
+        # Upstream also builds alpine, Node.js 22, 25
         # and 26, and the oldest supported libcurl.
         os:
           - macos-15
           - ubuntu-22.04
+          - ubuntu-22.04-arm
           - windows-2025
         libcurl-release:
           - ${{ needs.config.outputs.latest-libcurl-release }}
