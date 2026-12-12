@@ -42,6 +42,7 @@ jobs:
           - ubuntu-22.04
           - ubuntu-22.04-arm
           - windows-2025
+          - windows-11-arm
         libcurl-release:
           - ${{ needs.config.outputs.latest-libcurl-release }}
         node:

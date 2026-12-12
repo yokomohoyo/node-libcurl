@@ -202,7 +202,12 @@ if (-not $addon) {
     exit 1
 }
 $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
-$dumpbin = & $vswhere -latest -products * -find "VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1
+# any host's dumpbin reads any architecture's binary: the arm64 runner has
+# the arm64 host tools, the x64 one the x64 ones
+$dumpbin = @(
+    "VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe",
+    "VC\Tools\MSVC\**\bin\Hostarm64\arm64\dumpbin.exe"
+) | ForEach-Object { & $vswhere -latest -products * -find $_ } | Select-Object -First 1
 if (-not $dumpbin) {
     Write-Error "dumpbin.exe not found"
     exit 1
